@@ -1,0 +1,14 @@
+name = "siap-tka"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/f/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "siaptka"
+database_id = "4eadfa0d-a3dd-4aba-89ac-a11efe5fa03e"
