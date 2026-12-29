@@ -1,0 +1,18 @@
+// Skor live untuk umum.
+'use strict';
+const V = {};
+R.skor = async (key) => { clearInterval(V.t); Object.assign(V, { key, tab: null, d: null, err: null }); document.body.className = 'lv'; $('#app').innerHTML = '<div class="lvw"><p class="boot">Memuat skor...</p></div>'; await lvLoad(); V.t = setInterval(() => { if (!cur().startsWith('skor-')) return clearInterval(V.t); if (!document.hidden) lvLoad(); }, 5000); };
+async function lvLoad() { try { V.d = await api('pub.live', { key: V.key }); V.err = null; } catch (e) { V.err = e; if (e.offline && V.d) { const b = $('.lvb1'); if (b) { b.textContent = 'Terputus'; b.classList.add('off'); } return; } } if (cur().startsWith('skor-')) lvDraw(); }
+function lvDraw() {
+  if (V.err) { $('#app').innerHTML = `<div class="lvw"><header class="lvh"><div class="lvt">${logo(46)}<div><b>${h(S.info.school)}</b><h1>Skor live</h1></div></div></header><main class="lvm">${empty('radio', V.err.offline ? 'Tidak ada internet' : 'Skor belum bisa dilihat', V.err.message)}</main></div>`; return; }
+  const d = V.d, T = d.tests, t = T.find((x) => x.id === V.tab) || [...T].sort((a, b) => b.last - a.last)[0], old = new Map($$('.lvr').map((r) => [r.dataset.id, r.getBoundingClientRect().top]));
+  const R0 = t?.rows || [], done = R0.filter((r) => r.done).length, sc = R0.filter((r) => r.score != null), avg = sc.length ? sc.reduce((a, r) => a + r.score, 0) / sc.length : null;
+  $('#app').innerHTML = `<div class="lvw"><header class="lvh"><div class="lvt">${logo(46)}<div><b>${h(S.info.school)}</b><h1>${h(d.title)}</h1></div><span class="lvb1">Live</span><button class="lvf" data-a="lvFull" aria-label="Layar penuh" title="Layar penuh">${ic('maximize', 20)}</button></div>
+  ${T.length > 1 ? `<div class="lvtabs" role="group" aria-label="Pilih tes">${T.map((x) => `<button data-a="lvTab" data-id="${x.id}" aria-pressed="${x === t}" class="${x === t ? 'on' : ''}">${h(x.title.split(' - ')[0])}</button>`).join('')}</div>` : ''}
+  <dl class="lvk"><div><dt>Mengerjakan</dt><dd>${R0.length - done}</dd></div><div><dt>Selesai</dt><dd>${done}</dd></div><div><dt>Belum mulai</dt><dd>${Math.max(0, d.users - R0.length)}</dd></div><div><dt>Rata-rata</dt><dd>${fNum(avg)}</dd></div></dl></header>
+  <main class="lvm">${R0.length ? `<ol class="lvl">${R0.map((r, i) => `<li class="lvr ${r.score != null && i < 3 ? 'p' + (i + 1) : ''}" data-id="${r.id}"><b class="rk">${r.score == null ? '-' : i + 1}</b><div class="nmx"><b>${h(r.name)}</b><small>${r.cls ? h(r.cls) + ', ' : ''}${r.done ? 'selesai' + (r.cat ? ', ' + h(r.cat) : '') : r.on ? 'mengerjakan' : 'terputus'}</small></div><div class="lvp"><i style="width:${r.score ?? 0}%"></i></div><span class="ans">${r.n}/${t.total} soal</span><strong>${r.score == null ? '...' : fNum(r.score)}</strong></li>`).join('')}</ol>` : empty('hourglass', 'Belum ada yang mulai', 'Peringkat muncul begitu siswa pertama mulai mengerjakan.')}</main>
+  <footer class="lvo">${h(t?.title || '')}. ${d.done_only ? 'Skor tampil setelah siswa selesai.' : 'Skor sementara berubah selama siswa mengerjakan.'} Nilai latihan, bukan nilai resmi.</footer></div>`;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) $$('.lvr').forEach((r) => { const o = old.get(r.dataset.id), n = r.getBoundingClientRect().top; if (o != null && Math.abs(o - n) > 2) r.animate([{ transform: `translateY(${o - n}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+}
+A.lvTab = (el) => { V.tab = +el.dataset.id; lvDraw(); };
+A.lvFull = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); p?.catch?.(() => {}); };
