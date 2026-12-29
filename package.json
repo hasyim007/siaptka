@@ -1,0 +1,12 @@
+{
+  "name": "siap-tka",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:create": "wrangler d1 create siap-tka",
+    "db:schema": "wrangler d1 execute siap-tka --remote --file=schema.sql",
+    "db:contoh": "wrangler d1 execute siap-tka --remote --file=contoh/isi-contoh.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

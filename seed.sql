@@ -1,0 +1,2 @@
+-- Isi awal aplikasi: sengaja kosong. Bank soal, materi LMS, dan jadwal diisi sendiri oleh sekolah.
+-- Contoh soal dan materi untuk demo dan pengujian ada di contoh/isi-contoh.sql (tidak dipasang ke situs).

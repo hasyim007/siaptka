@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Halaman ini tidak memuat dan tidak mengirim apa pun ke internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Buat kunci SIAP TKA</title>
+<style>
+  :root { --tinta: #1d2b3a; --kertas: #f6f8f4; --garis: #cdd8cf; --hijau: #1f6b4f; --hijau-muda: #e3f0e8; --kuning: #fff4d6; --abu: #5b6b78; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--kertas); color: var(--tinta); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  .lead { color: var(--abu); margin: 0 0 22px; }
+  .aman { background: var(--hijau-muda); border-left: 4px solid var(--hijau); padding: 12px 14px; border-radius: 6px; margin-bottom: 26px; }
+  .kartu { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 18px 18px 16px; margin-bottom: 16px; }
+  .kartu h2 { font-size: 1.08rem; margin: 0 0 2px; }
+  .kartu h2 code { background: none; padding: 0; font-size: 1.05rem; }
+  .ket { color: var(--abu); font-size: .93rem; margin: 0 0 12px; }
+  .baris { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nilai { flex: 1 1 320px; font: 600 1.06rem/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .02em; padding: 11px 12px; border: 1px solid var(--garis); border-radius: 8px; background: #fbfcfb; word-break: break-all; user-select: all; }
+  button { font: inherit; border: 1px solid var(--hijau); background: var(--hijau); color: #fff; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  button.ganti { background: #fff; color: var(--hijau); }
+  button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+  .tempat { font-size: .93rem; margin: 12px 0 0; padding-left: 18px; }
+  .tempat li { margin: 2px 0; }
+  .peringatan { background: var(--kuning); border: 1px solid #ecd48a; border-radius: 8px; padding: 12px 14px; margin-top: 22px; font-size: .95rem; }
+  .peringatan ul { margin: 6px 0 0; padding-left: 18px; }
+  .salin { font-size: .85rem; color: var(--hijau); min-height: 1.2em; margin-top: 6px; }
+  .semua { margin-top: 10px; }
+  code { background: #eef2ee; padding: 1px 5px; border-radius: 4px; }
+  @media print { button, .aman { display: none; } body { background: #fff; } .kartu { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Buat kunci SIAP TKA</h1>
+  <p class="lead">Tiga kunci acak untuk pemasangan aplikasi. Buka file ini langsung dari laptop (klik dua kali). Tidak perlu internet.</p>
+  <div class="aman"><b>Aman:</b> kunci dibuat oleh browser di laptop ini memakai pengacak kriptografi. Halaman ini tidak tersambung ke internet, dan kunci tidak dikirim atau disimpan di mana pun. Menutup halaman berarti kuncinya hilang, jadi catat dulu.</div>
+
+  <section class="kartu" data-k="app">
+    <h2><code>APP_SECRET</code></h2>
+    <p class="ket">Kunci utama. Dipakai untuk mengunci kata sandi kartu login, kunci API, dan file cadangan, dan juga sebagai <b>Kode instalasi</b> saat membuat super admin pertama.</p>
+    <div class="baris"><div class="nilai" id="v-app"></div><button data-salin="app">Salin</button><button class="ganti" data-ganti="app">Buat ulang</button></div>
+    <div class="salin" id="s-app" aria-live="polite"></div>
+    <ul class="tempat">
+      <li>Cloudflare: <b>Workers &amp; Pages &gt; Worker SIAP TKA &gt; Settings &gt; Variables and Secrets &gt; Add</b>, tipe <b>Secret</b>, nama <code>APP_SECRET</code>.</li>
+      <li><b>Jangan diganti</b> setelah aplikasi dipakai. Kalau diganti, kata sandi kartu login, kunci Gemini/Drive, dan cadangan lama tidak bisa dibaca lagi.</li>
+    </ul>
+  </section>
+
+  <section class="kartu" data-k="pulih">
+    <h2><code>RECOVERY_CODE</code></h2>
+    <p class="ket">Kode pemulihan super admin bila kata sandi atau HP verifikasi 2 langkah hilang.</p>
+    <div class="baris"><div class="nilai" id="v-pulih"></div><button data-salin="pulih">Salin</button><button class="ganti" data-ganti="pulih">Buat ulang</button></div>
+    <div class="salin" id="s-pulih" aria-live="polite"></div>
+    <ul class="tempat">
+      <li>Cloudflare: tempat yang sama, tipe <b>Secret</b>, nama <code>RECOVERY_CODE</code>.</li>
+      <li>Tulis di buku catatan kepala sekolah atau tempat terkunci. Kode ini boleh diganti kapan saja.</li>
+    </ul>
+  </section>
+
+  <section class="kartu" data-k="drive">
+    <h2><code>KUNCI_RAHASIA</code> (Google Drive)</h2>
+    <p class="ket">Kunci bersama antara aplikasi dan Apps Script Google Drive (foto, lampiran, cadangan otomatis).</p>
+    <div class="baris"><div class="nilai" id="v-drive"></div><button data-salin="drive">Salin</button><button class="ganti" data-ganti="drive">Buat ulang</button></div>
+    <div class="salin" id="s-drive" aria-live="polite"></div>
+    <ul class="tempat">
+      <li>Di <code>Code.gs</code>: ganti <code>'GANTI-DENGAN-KATA-ACAK-YANG-PANJANG'</code> dengan kunci ini (tetap di dalam tanda kutip).</li>
+      <li>Di aplikasi: <b>Pengaturan &gt; Google Drive</b>, isi kolom <b>Kunci rahasia</b> dengan kunci yang sama persis.</li>
+    </ul>
+  </section>
+
+  <div class="semua"><button class="ganti" id="cetak">Cetak halaman ini</button></div>
+
+  <div class="peringatan"><b>Ingat:</b>
+    <ul>
+      <li>Jangan kirim kunci lewat WhatsApp, email, atau chat, termasuk ke Claude atau AI lain.</li>
+      <li>Jangan simpan kunci di GitHub. Isi kunci hanya di dasbor Cloudflare dan Code.gs.</li>
+      <li>Setiap kali halaman ini dibuka atau tombol <b>Buat ulang</b> ditekan, kuncinya berubah. Pakai satu set saja, lalu catat.</li>
+    </ul>
+  </div>
+</main>
+<script>
+  // Huruf dan angka yang tidak mirip satu sama lain (tanpa 0 O o 1 l I), supaya mudah disalin tangan.
+  const ABJAD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  function acak(n) {
+    const hasil = []; const batas = 256 - (256 % ABJAD.length); // tanpa bias
+    while (hasil.length < n) {
+      const b = new Uint8Array(n * 2); crypto.getRandomValues(b);
+      for (const x of b) if (x < batas && hasil.length < n) hasil.push(ABJAD[x % ABJAD.length]);
+    }
+    return hasil.join('');
+  }
+  // Kelompok 5 karakter dipisah tanda "-" (dihitung sebagai tanda), tanpa kutip atau garis miring sehingga aman di Code.gs.
+  function kunci(kelompok) {
+    for (;;) {
+      const k = Array.from({ length: kelompok }, () => acak(5)).join('-');
+      if (/[A-Z]/.test(k) && /[a-z]/.test(k) && /[2-9]/.test(k)) return k;
+    }
+  }
+  const PANJANG = { app: 8, pulih: 5, drive: 8 }; // 47, 29, 47 karakter
+  function isi(k) { document.getElementById('v-' + k).textContent = kunci(PANJANG[k]); document.getElementById('s-' + k).textContent = ''; }
+  Object.keys(PANJANG).forEach(isi);
+  document.addEventListener('click', async (e) => {
+    const s = e.target.closest('[data-salin]'), g = e.target.closest('[data-ganti]');
+    if (g) isi(g.dataset.ganti);
+    if (s) {
+      const k = s.dataset.salin, teks = document.getElementById('v-' + k).textContent, tanda = document.getElementById('s-' + k);
+      try { await navigator.clipboard.writeText(teks); tanda.textContent = 'Tersalin.'; }
+      catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('v-' + k)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); tanda.textContent = 'Sudah dipilih. Tekan Ctrl+C untuk menyalin.'; }
+    }
+    if (e.target.id === 'cetak') print();
+  });
+</script>
+</body>
+</html>
